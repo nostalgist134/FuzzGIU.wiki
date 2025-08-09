@@ -220,11 +220,11 @@ type Fuzz struct {
         // 其他发送配置（超时、重试条件等）
     }
     React struct { // 响应阶段配置
-        Reactor          string         // 自定义反应器插件
-        OutSettings      OutputSettings // 输出设置
-        Filter           Match          // 过滤规则
-        Matcher          Match          // 匹配规则
-        RecursionControl struct {       // 递归测试控制
+        Reactor          fuzzTypes.Plugin // 自定义反应器插件
+        OutSettings      OutputSettings   // 输出设置
+        Filter           Match            // 过滤规则
+        Matcher          Match            // 匹配规则
+        RecursionControl struct { // 递归测试控制
             RecursionDepth    int     // 当前递归深度
             MaxRecursionDepth int     // 最大递归深度
             Keyword           string  // 递归关键字
@@ -232,9 +232,10 @@ type Fuzz struct {
             // 其他递归配置（触发正则、分隔符等）
         }
     }
-    Misc struct { // 杂项配置
-        PoolSize int // 协程池大小（并发数）
-        Delay    int // 请求间隔时间（毫秒，控制速率）
+    Misc struct {
+        PoolSize         int           // 使用的协程池大小
+        Delay            int           // 主循环中每次等待的时间
+        DelayGranularity time.Duration // 等待时间的粒度
     }
 }
 ```
