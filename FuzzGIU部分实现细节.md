@@ -421,21 +421,36 @@ for i := int64(0); i < loopLen; i++ {
 ### **阶段 9：等待所有任务完成并处理剩余结果**
 
 ```go
-// 等待协程池所有任务完成
-for !Rp.Wait(time.Millisecond * 10) {
-    for r := Rp.GetSingleResult(); r != nil; r = Rp.GetSingleResult() {
-        if handleReaction(r, fuzz1, reactPlugin) {
-            Rp.Clear()
-            return time.Since(timeStart)
-        }
-    }
-}
-// 处理最后剩余的结果
-for r := Rp.GetSingleResult(); r != nil; r = Rp.GetSingleResult() {
-    if handleReaction(r, fuzz1, reactPlugin) {
-        Rp.Clear()
-        return time.Since(timeStart)
-    }
+for {
+	canStop := true // canStop 标记了当前任务是否能够停止
+	// 循环1：跑到Rp等待不阻塞（也就是任务队列为空）为止
+	for !Rp.Wait(time.Millisecond * 10) {
+		for r := Rp.GetSingleResult(); r != nil; r = Rp.GetSingleResult() {
+			stopJob, addReq := handleReaction(r, fuzz1)
+			if stopJob {
+				Rp.Clear()
+				return time.Since(timeStart)
+			}
+			if addReq {
+				canStop = false
+			}
+		}
+	}
+	// 循环2：在确保任务队列为空之后，再把结果队列的结果全部消耗完毕
+	for r := Rp.GetSingleResult(); r != nil; r = Rp.GetSingleResult() {
+		stopJob, addReq := handleReaction(r, fuzz1)
+		if stopJob {
+			Rp.Clear()
+			return time.Since(timeStart)
+		}
+		if addReq {
+			canStop = false
+		}
+	}
+	// 若上面两个循环都跑完了，也没有添加新请求，这种情况下任务队列和结果队列均为空，没可能再有新请求，因此能停止任务
+	if canStop {
+		break
+	}
 }
 ```
 
