@@ -1,4 +1,4 @@
-[[fuzzTypes包](https://github.com/nostalgist134/FuzzGIU/tree/main/components/fuzzTypes)](https://github.com/nostalgist134/FuzzGIU/tree/main/components/fuzzTypes)定义了FuzzGIU的fuzzing执行流中使用的所有对象，在这个包中最重要的对象是`fuzzTypes.Fuzz`，它定义了执行单个fuzzing任务所需的全部信息：
+[fuzzTypes包](https://github.com/nostalgist134/FuzzGIU/tree/main/components/fuzzTypes)定义了FuzzGIU的fuzzing执行流中使用的所有对象，在这个包中最重要的对象是`fuzzTypes.Fuzz`，它定义了执行单个fuzzing任务所需的全部信息：
 
 ```go
 // Fuzz 测试任务结构，包含执行单个fuzz任务所需的所有信息
@@ -18,7 +18,7 @@ type Fuzz struct {
 
 本文中将以此结构体为引，按照FuzzGIU定义的fuzzing的执行流解释包中各个对象的定义。
 
-FuzzGIU任务的执行与调度逻辑位于[[fuzz包](https://github.com/nostalgist134/FuzzGIU/tree/main/components/fuzz)](https://github.com/nostalgist134/FuzzGIU/tree/main/components/fuzz)中，`fuzzTypes.Fuzz`在此包中的流动路径为`[fuzz.NewJobCtx](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/fuzz.go#L341)`->`fuzz.DoJobByCtx`->`fuzz.doJobInter`：任务首先会去往[fuzz.NewJobCtx](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/fuzz.go#L341)函数中，生成一个包含此任务的上下文结构，然后[[fuzz.DoJobByCtx](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/fuzz.go#L397)](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/fuzz.go#L397)根据此任务上下文进行输出的初始化，再交由[[fuzz.doJobInter](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/fuzz.go#L184)](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/fuzz.go#L184)执行具体逻辑。
+FuzzGIU任务的执行与调度逻辑位于[fuzz包](https://github.com/nostalgist134/FuzzGIU/tree/main/components/fuzz)中，`fuzzTypes.Fuzz`在此包中的流动路径为`fuzz.NewJobCtx`->`fuzz.DoJobByCtx`->`fuzz.doJobInter`：任务首先会去往[fuzz.NewJobCtx](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/fuzz.go#L341)函数中，生成一个包含此任务的上下文结构，然后[fuzz.DoJobByCtx](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/fuzz.go#L397)根据此任务上下文进行输出的初始化，再交由[fuzz.doJobInter](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/fuzz.go#L184)执行具体逻辑。
 
 ## 任务全局控制-`Fuzz.Control`
 
@@ -172,7 +172,7 @@ for i := iter.Start; i < iter.End || iter.End == fuzzTypes.InfiniteLoop; i++ { /
 
 注意到迭代的结束不仅取决于是否达到迭代终点，还取决于`IterIndex`返回的结果，若结果全为无效下标，则迭代自动终止。
 
-内置的迭代器有`clusterbomb`与`pitchfork(-cycle)`3种（`sniper`实际上是“伪迭代器”，因为工具目前暂不支持单个关键字多次出现的下标跟踪，这种模式走的不是和其它3种一样的逻辑），位于[[iterator.go](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/iterator.go)](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/iterator.go)。
+内置的迭代器有`clusterbomb`与`pitchfork(-cycle)`3种（`sniper`实际上是“伪迭代器”，因为工具目前暂不支持单个关键字多次出现的下标跟踪，这种模式走的不是和其它3种一样的逻辑），位于[iterator.go](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/iterator.go)。
 
 为了解释迭代器的概念，首先需要了解`Fuzz`对象的`Preprocess`字段中的子字段`PlMeta`
 
@@ -344,7 +344,7 @@ PlGen struct {
 }
 ```
 
-payload生成逻辑位于[[payloadGenerator.go](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stagePreprocess/payloadGenerator.go)](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stagePreprocess/payloadGenerator.go)中。
+payload生成逻辑位于[payloadGenerator.go](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stagePreprocess/payloadGenerator.go)中。
 
 ```go
 // PayloadGenerator 根据payloadGenerator生成payload
@@ -388,7 +388,7 @@ func generatePayloadsPlugin(generatorPlugins []fuzzTypes.Plugin, outCtx *output.
 }
 ```
 
-`Processors`字段为payload使用的处理器链，payload处理逻辑位于[[payloadProcessor.go](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stagePreprocess/payloadProcessor.go)](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stagePreprocess/payloadProcessor.go)中。
+`Processors`字段为payload使用的处理器链，payload处理逻辑位于[payloadProcessor.go](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stagePreprocess/payloadProcessor.go)中。
 
 ```go
 // PayloadProcessor 对单个payload进行处理
@@ -450,7 +450,7 @@ func taskSingle(Multi)Keyword(c *fuzzCtx.TaskCtx) *fuzzTypes.Reaction {
 
 #### `Preprocess.Preprocessors`与`Preprocess.PreprocPriorGen`
 
-由README可知，`Preprocessor`类插件允许FuzzGIU在任务运行前对任务本身进行修改，这两个参数就是`Fuzz`对象中指定的`Preprocessor`插件，`Preprocessor`插件的调用逻辑位于[[preprocessor.go](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stagePreprocess/preprocessor.go)](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stagePreprocess/preprocessor.go)中。
+由README可知，`Preprocessor`类插件允许FuzzGIU在任务运行前对任务本身进行修改，这两个参数就是`Fuzz`对象中指定的`Preprocessor`插件，`Preprocessor`插件的调用逻辑位于[preprocessor.go](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stagePreprocess/preprocessor.go)中。
 
 ```go
 // fuzz.go中
@@ -577,7 +577,7 @@ FuzzStageRequest struct {
 }
 ```
 
-代码对于此对象的调用相对简单，仅在各个[[taskExecutor](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/taskExecutors.go)](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/taskExecutors.go)发送请求前将这些信息封装到一个包含请求的请求上下文`fuzzTypes.RequestCtx`中
+代码对于此对象的调用相对简单，仅在各个[taskExecutor](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/taskExecutors.go)发送请求前将这些信息封装到一个包含请求的请求上下文`fuzzTypes.RequestCtx`中
 
 ```go
 type RequestCtx struct {
@@ -611,7 +611,7 @@ func taskXXX(c *fuzzCtx.TaskCtx) *fuzzTypes.Reaction {
 }
 ```
 
-这个`RequestCtx`也是内置协议以及`requester`插件接口所接收的参数，请求协议确定以及发送逻辑位于[[doRequest.go](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stageRequest/doRequest.go)](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stageRequest/doRequest.go)中。
+这个`RequestCtx`也是内置协议以及`requester`插件接口所接收的参数，请求协议确定以及发送逻辑位于[doRequest.go](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stageRequest/doRequest.go)中。
 
 ```go
 // DoRequest 根据RequestCtx请求上下文发送请求
@@ -663,7 +663,7 @@ type FuzzStageReact struct {
 }
 ```
 
-这个阶段的主要执行逻辑位于[[react.go](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stageReact/react.go)](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stageReact/react.go)中，其中最重要的函数是[[stageReact.React](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stageReact/react.go#L61)](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stageReact/react.go#L61)，这个函数接收请求阶段发送的请求与响应，并产出一个reaction对象
+这个阶段的主要执行逻辑位于[react.go](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stageReact/react.go)中，其中最重要的函数是[stageReact.React](https://github.com/nostalgist134/FuzzGIU/blob/main/components/fuzz/stageReact/react.go#L61)，这个函数接收请求阶段发送的请求与响应，并产出一个reaction对象
 
 ```go
 // React 通过req和resp结构根据特定规则生成一个reaction结构，指示fuzz流程的下一步动作
