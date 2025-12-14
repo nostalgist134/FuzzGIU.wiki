@@ -487,6 +487,12 @@ func Preprocess(f *fuzzTypes.Fuzz, outCtx *output.Ctx, priorGen bool) *fuzzTypes
 
 预处理器的调用为链式调用，和payload处理器类似。注意到预处理器有两个调用入口，一个位于payload列表和迭代终点计算前，一个位于计算之后。位于payload列表计算之前的预处理器无法感知到payload列表和迭代下标，因此功能上可能会受到一定限制，但调用时的数据传递负担较小；而位于计算之后的预处理器能够感知到payload列表，功能完整无限制，但调用时的数据传递负担大。
 
+##### 通过预处理插件为任何插件注入任务配置依赖
+
+FuzzGIU架构上目前没有为插件预留访问当前任务特定配置的接口，但是可通过http api模式与预处理插件搭配实现类似功能。思路是使用`Fuzz`结构中的任务`Id`搭配http api模式实现。
+
+在http api模式中，访问令牌与地址是可以在所有任务执行前预先知道的，因此可以编写一个访问http api模式的插件，调用时传入api令牌与地址。由于预处理插件可以修改当前任务的所有配置，自然也就能够修改插件的参数，因此可以往插件中传入api令牌、地址与当前任务`Id`，从而使得当前任务的插件能够通过api与任务`Id`访问任务配置。
+
 #### `Preprocess.ReqTemplate`请求模板
 
 `Preprocess.ReqTemplate`定义了包含fuzzing占位符的请求模板，其类型为`fuzzTypes.Req`
@@ -997,4 +1003,4 @@ newJobs = append(newJobs, drainRp(jobCtx)...)
 return
 ```
 
-然后，`fuzzTypes.Fuzz`的生命周期就结束了。
+然后，`fuzzTypes.Fuzz`的生命周期就结束了。````
